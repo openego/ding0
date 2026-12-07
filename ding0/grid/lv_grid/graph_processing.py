@@ -580,7 +580,12 @@ def handle_detour_edges(graph, level="mv", mode='remove'):
     for u, v, k, data in edges:
 
         path_distance = data['length']
-        eucl_distance = LineString(data['geometry'].boundary).length
+        # Shapely 2 returns MultiPoint from .boundary; build LineString from
+        # actual line endpoints instead.
+        _geom = data['geometry']
+        eucl_distance = LineString(
+            [_geom.coords[0], _geom.coords[-1]]
+        ).length
 
         if path_distance > get_config_osm('max_detour_factor') * eucl_distance:
 
@@ -598,7 +603,9 @@ def handle_detour_edges(graph, level="mv", mode='remove'):
                 else:
                     graph.add_edge(u, v, k, **data)
                     graph.edges[u, v, k]['length'] = eucl_distance
-                    graph.edges[u, v, k]['geometry'] = LineString(data['geometry'].boundary)
+                    graph.edges[u, v, k]['geometry'] = LineString(
+                        [_geom.coords[0], _geom.coords[-1]]
+                    )
 
     return graph
 
