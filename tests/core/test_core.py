@@ -50,7 +50,7 @@ class TestNetworkDing0(object):
                 mv_grid_districts_no=['5']
             )
 
-    def test_to_csv(self, minimal_grid):
+    def test_to_csv(self, minimal_grid, tmp_path):
         """
         Check if export to csv exports network in a way that all exported
         nodes and elements are connected to each other.
@@ -58,11 +58,20 @@ class TestNetworkDing0(object):
         with buses.
         Checks if all exported buses are connected to at least one branch
         element (lines, transformers).
+        Checks that generator building and source IDs survive the CSV export,
+        including missing assignments.
         """
         nd = minimal_grid
 
+        grid_generators = list(nd._mv_grid_districts[0].mv_grid.generators())
+        assigned_generator, unassigned_generator = grid_generators[:2]
+        assigned_generator.building_id = 12345
+        assigned_generator.gens_id = 'SEE000000000001'
+        unassigned_generator.building_id = None
+        unassigned_generator.gens_id = None
+
         # export to pypsa csv format
-        path = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'test')
+        path = str(tmp_path / 'export')
         nd.to_csv(path)
 
         # import exported dataset
@@ -81,6 +90,15 @@ class TestNetworkDing0(object):
             os.path.join(path, id_mvgd, 'switches.csv'), index_col=0)
 
         try:
+            assert generators.loc[
+                repr(assigned_generator), 'building_id'] == 12345
+            assert generators.loc[
+                repr(assigned_generator), 'source_id'] == 'SEE000000000001'
+            assert pd.isna(generators.loc[
+                repr(unassigned_generator), 'building_id'])
+            assert pd.isna(generators.loc[
+                repr(unassigned_generator), 'source_id'])
+
             # check if all entries are unique
             if not lines.index.is_unique:
                 raise Exception('Line names are not unique. Please check.')

@@ -104,7 +104,7 @@ def initialize_component_dataframes():
             'transformer_columns': ['name', 'bus0', 'bus1', 's_nom', 'r',
                                     'x', 'type', 'type_info'],
             'generators_columns': ['name', 'bus', 'control', 'p_nom', 'type',
-                                   'weather_cell_id', 'subtype'],
+                                   'weather_cell_id', 'subtype', 'source_id', 'building_id'],
             'loads_columns': ['name', 'bus', 'p_set', 'building_id',
                               'annual_consumption', 'sector']}
     # initialize dataframes
@@ -1061,7 +1061,8 @@ def append_generators_df(generators_df, node, name_bus = None):
             'type': node.type,
             'subtype': node.subtype,
             'weather_cell_id': weather_cell_id,
-            "source_id": node.gens_id
+            'source_id': node.gens_id,
+            'building_id': node.building_id
         }
     )
     generators_df = append_to_dataframe(generators_df, generator, ignore_index=True)
