@@ -351,7 +351,7 @@ def check_voltage_drop_in_feeder(feeder_agg, lp_in_feeder, cable_type, lvgd_cfg)
 
     # lv cable parameters to check voltage drop in half ring / feeder path
     r_per_km = cable_type['R_per_km']
-    x_per_km = cable_type['L_per_km']
+    x_per_km = cable_type['L_per_km'] * 2 * np.pi * 50 / 1e3  # mH/km to ohm/km at 50 Hz
     q_factor = q_sign(cos_phi_load_mode, 'load') * tan(acos(cos_phi_load))
 
     # set initial values
